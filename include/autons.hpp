@@ -22,7 +22,7 @@ void goalRushRed();
 void goalRushBlue();
 void goalRushBlueV2();
 void goalRushRedV2();
-void rushRedStraight();
+void programming_skills();
 void rushBlueStraight();
 void rushRedStraightV2();
 void rushBlueStraightV2();

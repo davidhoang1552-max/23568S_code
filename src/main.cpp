@@ -30,6 +30,7 @@
   * All other competition modes are blocked by initialize; it is recommended
   * to keep execution time for this mode under a few seconds.
   */
+
   void initialize() {
     // Print our branding over your terminal :D
 
@@ -66,25 +67,25 @@
         {"Drive\n\nDrive forward and come back", drive_example},
         {"Turn\n\nTurn 3 times.", turn_example},
         {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
-        {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
+        {"Slow Drive/Turn\n\nSlow down during drive", wait_until_change_speed},
         {"Swing Turn\n\nSwing in an 'S' curve", swing_example},
-        {"Motion Chaining\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
-        {"Combine all 3 movements", combining_movements},
+        {"Motion Chain\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
+        {"Combine 3 Moves", combining_movements},
         {"Interference\n\nAfter driving forward, robot performs differently if interfered or not", interfered_example},
         {"Simple Odom\n\nThis is the same as the drive example, but it uses odom instead!", odom_drive_example},
         {"Pure Pursuit\n\nGo to (0, 30) and pass through (6, 10) on the way.  Come back to (0, 0)", odom_pure_pursuit_example},
-        {"Pure Pursuit Wait Until\n\nGo to (24, 24) but start running an intake once the robot passes (12, 24)", odom_pure_pursuit_wait_until_example},
+        {"PP Wait Until\n\nGo to (24, 24) but start running an intake once the robot passes (12, 24)", odom_pure_pursuit_wait_until_example},
         {"Boomerang\n\nGo to (0, 24, 45) then come back to (0, 0, 0)", odom_boomerang_example},
-        {"Boomerang Pure Pursuit\n\nGo to (0, 24, 45) on the way to (24, 24) then come back to (0, 0, 0)", odom_boomerang_injected_pure_pursuit_example},
+        {"Boomerang PP\n\nGo to (0, 24, 45) on the way to (24, 24) then come back to (0, 0, 0)", odom_boomerang_injected_pure_pursuit_example},
         {"Measure Offsets\n\nThis will turn the robot a bunch of times and calculate your offsets for your tracking wheels.", measure_offsets},
         {"Goal Rush Red\n\nThis is a custom autonomous function that you can make yourself!", goalRushRed},
         {"Goal Rush Red V2", goalRushRedV2},
         {"Goal Rush Blue\n\nThis is a custom autonomous function that you can make yourself!", goalRushBlue},
-        {"Goal Rush Blue V2", goalRushBlueV2},
-        {"Goal Rush Red Straight", rushRedStraight},
-        {"Goal Rush Red Straight V2", rushRedStraightV2},
-        {"Goal Rush Blue Straight", rushBlueStraight},
-        {"Goal Rush Blue Straight V2", rushBlueStraightV2}
+        {"Rush Blue V2", goalRushBlueV2},
+        {"Programming Skills", programming_skills},
+        {"Red Straight V2", rushRedStraightV2},
+        {"Blue Straight", rushBlueStraight},
+        {"Blue Straight V2", rushBlueStraightV2}
 
     });
 
@@ -92,15 +93,6 @@
     chassis.initialize();
     ez::as::initialize();
     master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
-  }
-
-  /**
-  * Runs while the robot is in the disabled state of Field Management System or
-  * the VEX Competition Switch, following either autonomous or opcontrol. When
-  * the robot is enabled, this task will exit.
-  */
-  void disabled() {
-    // . . .
   }
 
   void display_auton_selection(int &last_displayed_auton) {
@@ -111,6 +103,7 @@
       std::string title = ez::as::auton_selector.Autons[selected_auton].Name;
       const std::string::size_type newline = title.find('\n');
       if (newline != std::string::npos) title.resize(newline);
+      if (title.size() > 16) title.resize(16);
 
       master.clear_line(0);
       master.clear_line(1);
@@ -118,8 +111,30 @@
       master.set_text(0, 0, "Auton " + std::to_string(selected_auton + 1) + "/" +
                                 std::to_string(auton_count));
       master.set_text(1, 0, title);
-      master.set_text(2, 0, "L/R choose");
+      master.set_text(2, 0, "D-pad L/R select");
       last_displayed_auton = selected_auton;
+    }
+  }
+
+  void update_auton_selection(int &last_displayed_auton) {
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+      ez::as::page_up();
+    }
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+      ez::as::page_down();
+    }
+    display_auton_selection(last_displayed_auton);
+  }
+
+  /**
+  * Runs while the robot is disabled. This keeps controller selection available
+  * throughout the disabled period before a timed run or competition match.
+  */
+  void disabled() {
+    int last_displayed_auton = -1;
+    while (pros::competition::is_disabled()) {
+      update_auton_selection(last_displayed_auton);
+      pros::delay(ez::util::DELAY_TIME);
     }
   }
 
@@ -136,13 +151,7 @@
     int last_displayed_auton = -1;
     while (pros::competition::is_connected() &&
            pros::competition::is_disabled()) {
-      if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-        ez::as::page_up();
-      }
-      if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
-        ez::as::page_down();
-      }
-      display_auton_selection(last_displayed_auton);
+      update_auton_selection(last_displayed_auton);
       pros::delay(ez::util::DELAY_TIME);
     }
   }
@@ -324,7 +333,7 @@
           lift_manual_mode.store(true);
       } else if (lift_manual_mode.load()) {
           lift_manual_power.store(0);
-          set_lift(static_cast<int>(lift_motors.get_position()));
+          disable_lift_pid();
           lift_manual_mode.store(false);
       }
       if (master.get_digital_new_press(DIGITAL_L1)) {

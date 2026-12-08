@@ -474,7 +474,7 @@ void goalRushBlue() {
   chassis.pid_odom_set({{60_in, 60_in}, fwd, DRIVE_SPEED_SLOW}, true);
 }
 
-void rushRedStraight() {
+void programming_skills() {
   chassis.pid_targets_reset();
   chassis.drive_imu_reset();
   chassis.drive_sensor_reset();
