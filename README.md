@@ -38,6 +38,10 @@ This is 23569S's codebase for the Vex V5 bot. C++, specifically EZ + PROS is uti
 * `include/subsystems.hpp` - Motor and `pros::adi::Pneumatics` definitions for the lift and claw.
 
 
+## Autonomous Selection
+All autonomous routines are registered in one EZ-Template selector in `src/main.cpp`; they do not need separate cloned projects or PROS program slots. When disabled (or when no competition controller is connected), use the controller's Left/Right buttons to choose a routine. The controller displays its number and a short label. During driver control without competition control connected, press B + Down to run the selected routine for testing. The controller's Programs menu selects the whole downloaded PROS program, not an individual autonomous routine.
+
+
 ## Build & Upload Instructions
 1. Clone the repository:
    ```bash
@@ -45,7 +49,7 @@ This is 23569S's codebase for the Vex V5 bot. C++, specifically EZ + PROS is uti
    ```
 2. Open the project folder in **VS Code** with the **PROS** extension installed.
 3. Connect the V5 Brain or Controller via USB-C.
-4. Build and upload to Slot 1:
+4. Build and upload to Slot 2:
    ```bash
-   pros mu --slot 1
+   pros mu --slot 2
    ```
