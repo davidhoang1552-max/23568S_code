@@ -1,7 +1,6 @@
 #pragma once
 
 #include <atomic>
-#include <cmath>
 
 #include "EZ-Template/api.hpp"
 #include "api.h"
@@ -13,7 +12,7 @@ extern Drive chassis;
 // inline pros::Motor intake(1);
 // inline pros::adi::DigitalIn limit_switch('A');
 // lift motors (put in port 1 and 2 first as placeholders, negative reverse motor) -> red 100 rpm
-inline pros::MotorGroup lift_motors({-9, 10}, pros::v5::MotorGears::red);
+inline pros::MotorGroup lift_motors({9, -10}, pros::v5::MotorGears::red);
 inline ez::PID liftPID(0.5, 0.0, 0.0, 0.0, "Lift");  // P, I, D, and Tolerance
 inline pros::Mutex lift_pid_mutex;
 inline bool lift_pid_enabled = false;
@@ -41,28 +40,18 @@ inline void disable_lift_pid() {
 
 inline double current_lift_speed = 0.0;
 
-inline void move_lift_slewed(double target_speed, double accel_step = 16.0,
-                             double decel_step = 64.0) {
-    if ((current_lift_speed > 0.0 && target_speed < 0.0) ||
-        (current_lift_speed < 0.0 && target_speed > 0.0)) {
-        if (current_lift_speed > 0.0) {
-            current_lift_speed =
-                current_lift_speed > decel_step ? current_lift_speed - decel_step : 0.0;
-        } else {
-            current_lift_speed =
-                current_lift_speed < -decel_step ? current_lift_speed + decel_step : 0.0;
-        }
+inline void move_lift_slewed(double target_speed, double slew_step = 8.0) {
+    if (target_speed > 127.0) target_speed = 127.0;
+    if (target_speed < -127.0) target_speed = -127.0;
+    if (current_lift_speed > 127.0) current_lift_speed = 127.0;
+    if (current_lift_speed < -127.0) current_lift_speed = -127.0;
+
+    if (target_speed > current_lift_speed + slew_step) {
+        current_lift_speed += slew_step;
+    } else if (target_speed < current_lift_speed - slew_step) {
+        current_lift_speed -= slew_step;
     } else {
-        const double step = std::abs(target_speed) < std::abs(current_lift_speed)
-                                ? decel_step
-                                : accel_step;
-        if (target_speed > current_lift_speed) {
-            current_lift_speed += step;
-            if (current_lift_speed > target_speed) current_lift_speed = target_speed;
-        } else if (target_speed < current_lift_speed) {
-            current_lift_speed -= step;
-            if (current_lift_speed < target_speed) current_lift_speed = target_speed;
-        }
+        current_lift_speed = target_speed;
     }
 
     lift_motors.move(static_cast<int>(current_lift_speed));
