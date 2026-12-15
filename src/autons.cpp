@@ -428,7 +428,12 @@ void goalRushRed() { // should test maybe error prone
   chassis.drive_sensor_reset();
   chassis.odom_xyt_set(-61_in, 0_in, 90_deg);
   chassis.drive_brake_set(MOTOR_BRAKE_HOLD);
-  togglePiston.set(true);
+  while (!redDetected()) {
+    togglePiston.set(true);
+    pros::delay(100);
+    togglePiston.set(false);
+    pros::delay(100);
+  }
   lift_manual_mode.store(true);
   lift_manual_power.store(80);
   pros::delay(500);
@@ -482,13 +487,19 @@ void goalRushRed() { // should test maybe error prone
   pros::delay(100);
   drive_inches_no_imu(23, 80);
   lift_manual_mode.store(true);
+  pros::delay(500);
+  lift_manual_power.store(0);
   lift_manual_power.store(-40);
   pros::delay(500);
   lift_manual_power.store(0);
   pros::delay(100);
   lift_manual_mode.store(false);
+  pros::delay(500);
+  lift_manual_power.store(0);
   disable_lift_pid();
   clawPiston.set(false);
+  pros::delay(500);
+  lift_manual_power.store(0);
   pros::delay(500);
   turn_degrees_no_imu(145, 90, true);
   pros::delay(100);
@@ -502,6 +513,8 @@ void goalRushRed() { // should test maybe error prone
   clawPiston.set(true);
   pros::delay(500);
   drive_inches_no_imu(-35, 80);
+  pros::delay(100);
+  turn_degrees_no_imu(90, 90, false);
 
   // chassis.pid_wait();
   // chassis.pid_turn_set(90_deg, TURN_SPEED);

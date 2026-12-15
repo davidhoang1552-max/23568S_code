@@ -282,6 +282,7 @@
   void opcontrol() {
     // This is preference to what you like to drive on
     chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+    bool toggleRunning = false;
     int last_displayed_auton = -1;
     while (true) {
       // Gives you some extras to make EZ-Template ezier
@@ -332,7 +333,14 @@
         clawPiston.set(!clawPiston.get());
       }
       if (master.get_digital_new_press(DIGITAL_X)) {
-        togglePiston.set(!togglePiston.get());
+      }
+      if (master.get_digital_new_press(DIGITAL_X)) {
+        toggleRunning=!toggleRunning;
+      }
+      if (toggleRunning) {
+        toggle.move(127);
+      } else {
+        toggle.move(0);
       }
       pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
     }
