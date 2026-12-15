@@ -74,4 +74,5 @@ inline void lift_task() {
 }
 
 inline ez::Piston clawPiston('H', false);
+inline ez::Piston togglePiston('G', false);
 

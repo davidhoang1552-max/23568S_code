@@ -331,6 +331,9 @@
       if (master.get_digital_new_press(DIGITAL_L1)) {
         clawPiston.set(!clawPiston.get());
       }
+      if (master.get_digital_new_press(DIGITAL_X)) {
+        togglePiston.set(!togglePiston.get());
+      }
       pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
     }
   }
