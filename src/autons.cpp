@@ -445,7 +445,7 @@ void goalRushRed() { // should test maybe error prone
   // set_lift(20);
   // pros::delay(2000);
   pros::delay(500);
-  drive_inches_no_imu(10, 80);  
+  drive_inches_no_imu(10, 80);
   pros::delay(500);
   turn_degrees_no_imu(105, 90, true);
   pros::delay(200);

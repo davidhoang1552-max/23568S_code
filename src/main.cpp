@@ -233,7 +233,7 @@
   * - run your autonomous routine in opcontrol by pressing DOWN and B
   *   - to prevent this from accidentally happening at a competition, this
   *     is only enabled when you're not connected to competition control.
-  * - gives you a GUI to change your PID values live by pressing X
+  * - gives you a GUI to change your PID values live by pressing UP
   */
   void ez_template_extras() {
     // Only run this when not connected to a competition switch
@@ -245,7 +245,7 @@
       //  When enabled:
       //  * use A and Y to increment / decrement the constants
       //  * use the arrow keys to navigate the constants
-      if (master.get_digital_new_press(DIGITAL_X))
+      if (master.get_digital_new_press(DIGITAL_UP))
         chassis.pid_tuner_toggle();
 
       // Trigger the selected autonomous routine
@@ -282,7 +282,6 @@
   void opcontrol() {
     // This is preference to what you like to drive on
     chassis.drive_brake_set(MOTOR_BRAKE_COAST);
-    bool toggleRunning = false;
     int last_displayed_auton = -1;
     while (true) {
       // Gives you some extras to make EZ-Template ezier
@@ -332,12 +331,7 @@
       if (master.get_digital_new_press(DIGITAL_L1)) {
         clawPiston.set(!clawPiston.get());
       }
-      if (master.get_digital_new_press(DIGITAL_X)) {
-      }
-      if (master.get_digital_new_press(DIGITAL_X)) {
-        toggleRunning=!toggleRunning;
-      }
-      if (toggleRunning) {
+      if (master.get_digital(DIGITAL_X)) {
         toggle.move(127);
       } else {
         toggle.move(0);
