@@ -74,6 +74,4 @@ inline void lift_task() {
 }
 
 inline ez::Piston clawPiston('H', false);
-inline ez::Piston togglePiston('G', false);
-
-inline pros::Motor toggle(10);
+inline pros::Motor toggle({2}, pros::v5::MotorGears::red);

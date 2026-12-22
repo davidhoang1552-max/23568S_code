@@ -37,7 +37,7 @@
     ez::ez_template_print();
     //lift setup
     lift_motors.tare_position();  // Reset the lift motor encoders so that they don't overflow
-    lift_motors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);  // Set the lift motors to hold position when no power is applied
+    lift_motors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);  // Reduce resistance when no power is applied
     pros::Task liftTask(lift_task);  // Start the lift task so that it runs in the background
     pros::delay(500);  // Stop the user from doing anything while legacy ports configure
 
@@ -53,7 +53,7 @@
     // Configure your chassis controls
     chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
     chassis.opcontrol_drive_activebrake_set(0.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
-    chassis.opcontrol_curve_default_set(1.0, 1.0);  // Adds a mild joystick curve for smoother low-speed control.
+    chassis.opcontrol_curve_default_set(0, 0);  // Adds a mild joystick curve for smoother low-speed control.
 
     // Set the drive to your own constants from autons.cpp!
     default_constants();
@@ -315,10 +315,10 @@
       }
     }
 
-      bool lift_up = master.get_digital(DIGITAL_R2);
-      bool lift_down = master.get_digital(DIGITAL_R1);
+      bool lift_up = master.get_digital(DIGITAL_R1);
+      bool lift_down = master.get_digital(DIGITAL_R2);
       if (lift_up) {
-          lift_manual_power.store(80);
+          lift_manual_power.store(127);
           lift_manual_mode.store(true);
       } else if (lift_down) {
           lift_manual_power.store(-80);
@@ -328,10 +328,11 @@
           disable_lift_pid();
           lift_manual_mode.store(false);
       }
+
       if (master.get_digital_new_press(DIGITAL_L1)) {
         clawPiston.set(!clawPiston.get());
       }
-      if (master.get_digital(DIGITAL_X)) {
+      if (master.get_digital(DIGITAL_L2)) {
         toggle.move(127);
       } else {
         toggle.move(0);

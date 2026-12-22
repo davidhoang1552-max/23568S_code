@@ -1,4 +1,5 @@
 #include "main.h"
+#include <cmath>
 
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
@@ -412,13 +413,16 @@ void measure_offsets() {
   if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->distance_to_center_set(f_offset);
 }
 //add on later once the claw is finished
-bool blueDetected() {
-  double hue = optical_sensor.get_hue();
+bool readOpticalHue(double &hue) {
+  hue = optical_sensor.get_hue();
+  return std::isfinite(hue) && hue >= 0.0 && hue < 360.0;
+}
+
+bool blueDetected(double hue) {
   return hue >= 190.0 && hue <= 240.0;
 }
 
-bool redDetected() {
-  double hue = optical_sensor.get_hue();
+bool redDetected(double hue) {
   return hue <= 20.0 || hue >= 340.0;
 }
 
@@ -428,12 +432,25 @@ void goalRushRed() { // should test maybe error prone
   chassis.drive_sensor_reset();
   chassis.odom_xyt_set(-61_in, 0_in, 90_deg);
   chassis.drive_brake_set(MOTOR_BRAKE_HOLD);
-  while (!redDetected()) {
-    togglePiston.set(true);
+  while (true) {
+    double hue;
+    if (!readOpticalHue(hue)) {
+      toggle.move(0);
+      master.rumble("---");
+      return;
+    }
+    if (redDetected(hue)) break;
+    toggle.move(127);
     pros::delay(100);
-    togglePiston.set(false);
+    toggle.move(0);
     pros::delay(100);
   }
+  // pros::delay(2000);
+  // set_lift(20);
+  // pros::delay(2000);
+  pros::delay(500);
+  drive_inches_no_imu(12, 80);
+  pros::delay(500);
   lift_manual_mode.store(true);
   lift_manual_power.store(80);
   pros::delay(500);
@@ -441,12 +458,7 @@ void goalRushRed() { // should test maybe error prone
   pros::delay(100);
   lift_manual_mode.store(false);
   disable_lift_pid();
-  // pros::delay(2000);
-  // set_lift(20);
-  // pros::delay(2000);
-  pros::delay(500);
-  drive_inches_no_imu(10, 80);
-  pros::delay(500);
+  pros::delay(100);
   turn_degrees_no_imu(105, 90, true);
   pros::delay(200);
   drive_inches_no_imu(16, 80);
@@ -463,9 +475,9 @@ void goalRushRed() { // should test maybe error prone
   pros::delay(500);
   drive_inches_no_imu(-10, 80);
   pros::delay(500);
-  turn_degrees_no_imu(45, 90, false);
+  turn_degrees_no_imu(70, 90, false);
   pros::delay(500);
-  drive_inches_no_imu(21.5, 80);
+  drive_inches_no_imu(10, 80);
   clawPiston.set(false);
   pros::delay(500);
   turn_degrees_no_imu(150, 90, true);
@@ -595,7 +607,13 @@ void programming_skills() {
   pros::delay(500);
   set_lift(10);
   pros::delay(500);
-    while(!redDetected()){ //different from vsim
+  while (true) {
+    double hue;
+    if (!readOpticalHue(hue)) {
+      master.rumble("---");
+      return;
+    }
+    if (redDetected(hue)) break;
     pros::delay(20);
     chassis.pid_odom_set({{0_in, -58_in}, fwd, DRIVE_SPEED}, true);
     chassis.pid_wait();
@@ -635,7 +653,13 @@ void rushBlueStraight() {
   pros::delay(500);
   set_lift(10);
   pros::delay(500);
-    while(!blueDetected()){ //different from vsim
+  while (true) {
+    double hue;
+    if (!readOpticalHue(hue)) {
+      master.rumble("---");
+      return;
+    }
+    if (blueDetected(hue)) break;
     pros::delay(20);
     chassis.pid_odom_set({{0_in, 58_in}, fwd, DRIVE_SPEED}, true);
     chassis.pid_wait();
